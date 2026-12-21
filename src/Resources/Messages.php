@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Ghala\Resources;
 
+use Ghala\Models\Message;
+use Ghala\Models\Result;
+use Ghala\Models\SendResult;
 use Ghala\Page;
 
 /** One send for every channel: POST /v1/messages. */
@@ -21,9 +24,8 @@ final class Messages extends Resource
      * same key never sends twice. Without one the SDK makes a key, and reuses it on its own retries.
      *
      * @param array<string, mixed> $params
-     * @return array<string, mixed> {job_id, status, messages, invalid, suppressed, duplicates, parts, charged_minor}
      */
-    public function send(array $params, ?string $idempotencyKey = null): array
+    public function send(array $params, ?string $idempotencyKey = null): SendResult
     {
         if (isset($params['to']) && !is_array($params['to'])) {
             $params['to'] = [(string) $params['to']];
@@ -36,24 +38,25 @@ final class Messages extends Resource
             }
         }
 
-        return $this->client->request('POST', '/v1/messages', [], $params, true, $idempotencyKey);
+        return $this->call(SendResult::class, 'POST', '/v1/messages', [], $params, true, $idempotencyKey);
     }
 
     /**
      * Message history, newest first. Filters: status, channel, phone, campaign_id, since, until, limit, cursor.
      *
      * @param array<string, mixed> $query
+     * @return Page<Message>
      */
     public function list(array $query = []): Page
     {
-        return $this->page('/v1/messages', $query);
+        return $this->page(Message::class, '/v1/messages', $query);
     }
 
     /**
      * Every message that matches, across pages.
      *
      * @param array<string, mixed> $query
-     * @return \Generator<int, array<string, mixed>>
+     * @return \Generator<int, Message>
      */
     public function each(array $query = []): \Generator
     {
@@ -62,22 +65,19 @@ final class Messages extends Resource
 
     /**
      * One message, with its status.
-     *
-     * @return array<string, mixed>
      */
-    public function get(string $id): array
+    public function get(string $id): Message
     {
-        return $this->client->request('GET', '/v1/messages/' . rawurlencode($id));
+        return $this->call(Message::class, 'GET', '/v1/messages/' . rawurlencode($id));
     }
 
     /**
      * The WhatsApp templates you can send.
      *
      * @param array<string, mixed> $query
-     * @return array<string, mixed>
      */
-    public function templates(array $query = []): array
+    public function templates(array $query = []): Result
     {
-        return $this->client->request('GET', '/v1/messages/templates', $query);
+        return $this->call(Result::class, 'GET', '/v1/messages/templates', $query);
     }
 }

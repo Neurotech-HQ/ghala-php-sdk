@@ -12,5 +12,5 @@ Route::post('/orders/{id}/ready', function (string $id) {
         'text' => "Your order {$id} is ready.",
     ], "order-{$id}-ready");
 
-    return ['job' => $result['job_id']];
+    return ['job' => $result->jobId];
 });

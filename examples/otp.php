@@ -13,10 +13,10 @@ $phone = $argv[1] ?? '255712345678';
 
 try {
     $sent = $ghala->otp()->send(['identifier' => $phone, 'channels' => ['sms'], 'purpose' => 'login']);
-    echo "Code sent, request {$sent['otp_id']}\n";
+    echo "Code sent, request {$sent->otpId}\n";
 
     if (isset($argv[2])) {
-        $ghala->otp()->verify(['otp_id' => $sent['otp_id'], 'code' => $argv[2]]);
+        $ghala->otp()->verify(['otp_id' => $sent->otpId, 'code' => $argv[2]]);
         echo "Code accepted\n";
     }
 } catch (GhalaException $e) {

@@ -5,41 +5,47 @@ declare(strict_types=1);
 namespace Ghala;
 
 /**
- * One page of a list. Lists answer {data, has_more, next_cursor}.
+ * One page of a list. Lists answer {data, has_more, next_cursor}. Each item is a model of the list's kind
+ * (a Message, a Contact, a LedgerEntry), readable as an object or as an array.
  *
- * @implements \IteratorAggregate<int, array<string, mixed>>
+ * @template T of Model
+ * @implements \IteratorAggregate<int, T>
  */
 final class Page implements \IteratorAggregate, \Countable
 {
     /**
-     * @param list<array<string, mixed>> $items
-     * @param \Closure(string): Page|null $next Fetches the page after this one.
+     * @param list<T> $items
+     * @param \Closure(string): Page<T>|null $next Fetches the page after this one.
      */
     public function __construct(
         public readonly array $items,
         public readonly bool $hasMore,
         public readonly ?string $nextCursor,
         private readonly ?\Closure $next = null,
+        public readonly ?Meta $meta = null,
     ) {
     }
 
     /**
-     * @param array<string, mixed>        $body
-     * @param \Closure(string): Page|null $next
+     * @template M of Model
+     * @param array<string, mixed>           $body
+     * @param class-string<M>                $model
+     * @param \Closure(string): Page<M>|null $next
+     * @return Page<M>
      */
-    public static function fromBody(array $body, ?\Closure $next = null): self
+    public static function fromBody(array $body, string $model, ?\Closure $next = null, ?Meta $meta = null): self
     {
         $items = $body['data'] ?? $body['items'] ?? [];
         $cursor = isset($body['next_cursor']) && is_string($body['next_cursor']) && $body['next_cursor'] !== ''
             ? $body['next_cursor']
             : null;
 
-        return new self(
-            is_array($items) ? array_values($items) : [],
-            (bool) ($body['has_more'] ?? $cursor !== null),
-            $cursor,
-            $next,
-        );
+        $rows = [];
+        foreach (is_array($items) ? $items : [] as $row) {
+            $rows[] = new $model(is_array($row) ? $row : []);
+        }
+
+        return new self($rows, (bool) ($body['has_more'] ?? $cursor !== null), $cursor, $next, $meta);
     }
 
     public function hasNextPage(): bool
@@ -47,6 +53,9 @@ final class Page implements \IteratorAggregate, \Countable
         return $this->hasMore && $this->nextCursor !== null && $this->next !== null;
     }
 
+    /**
+     * @return Page<T>|null
+     */
     public function nextPage(): ?self
     {
         return $this->hasNextPage() ? ($this->next)($this->nextCursor) : null;
@@ -55,7 +64,7 @@ final class Page implements \IteratorAggregate, \Countable
     /**
      * Every item on this page and every page after it, fetched as you go.
      *
-     * @return \Generator<int, array<string, mixed>>
+     * @return \Generator<int, T>
      */
     public function autoPaginate(): \Generator
     {

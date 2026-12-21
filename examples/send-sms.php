@@ -18,7 +18,7 @@ try {
         'text' => 'Your order 1042 is ready.',
     ], 'order-1042-ready');
 
-    echo "Queued job {$result['job_id']} ({$result['status']})\n";
+    echo "Queued job {$result->jobId} ({$result->status}), charged {$result->chargedMinor}\n";
 } catch (GhalaException $e) {
     fwrite(STDERR, "{$e->errorCode()}: {$e->getMessage()} (request {$e->requestId()})\n");
     exit(1);

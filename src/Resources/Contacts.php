@@ -4,21 +4,23 @@ declare(strict_types=1);
 
 namespace Ghala\Resources;
 
+use Ghala\Models\Contact;
+use Ghala\Models\Result;
 use Ghala\Page;
 
 final class Contacts extends Resource
 {
     /**
      * Creates a contact, or merges into the one with the same number. Needs contacts:write.
+     * `wasCreated()` on the answer tells the two apart.
      *
      * ['phone' => '255712345678', 'name' => 'Customer name', 'attributes' => ['city' => 'Dar es Salaam']]
      *
      * @param array<string, mixed> $params
-     * @return array<string, mixed>
      */
-    public function create(array $params): array
+    public function create(array $params): Contact
     {
-        return $this->client->request('POST', '/v1/contacts', [], $params);
+        return $this->call(Contact::class, 'POST', '/v1/contacts', [], $params);
     }
 
     /**
@@ -27,50 +29,47 @@ final class Contacts extends Resource
      * ['contacts' => [['phone' => '...', 'name' => '...'], ...], 'group_id' => '...']
      *
      * @param array<string, mixed> $params
-     * @return array<string, mixed>
      */
-    public function import(array $params): array
+    public function import(array $params): Result
     {
-        return $this->client->request('POST', '/v1/contacts/import', [], $params);
+        return $this->call(Result::class, 'POST', '/v1/contacts/import', [], $params);
     }
 
     /**
      * @param array<string, mixed> $query
+     * @return Page<Contact>
      */
     public function list(array $query = []): Page
     {
-        return $this->page('/v1/contacts', $query);
+        return $this->page(Contact::class, '/v1/contacts', $query);
     }
 
     /**
      * Every contact that matches, across pages.
      *
      * @param array<string, mixed> $query
-     * @return \Generator<int, array<string, mixed>>
+     * @return \Generator<int, Contact>
      */
     public function each(array $query = []): \Generator
     {
         return $this->list($query)->autoPaginate();
     }
 
-    /** @return array<string, mixed> */
-    public function get(string $id): array
+    public function get(string $id): Contact
     {
-        return $this->client->request('GET', '/v1/contacts/' . rawurlencode($id));
+        return $this->call(Contact::class, 'GET', '/v1/contacts/' . rawurlencode($id));
     }
 
     /**
      * @param array<string, mixed> $params
-     * @return array<string, mixed>
      */
-    public function update(string $id, array $params): array
+    public function update(string $id, array $params): Contact
     {
-        return $this->client->request('PUT', '/v1/contacts/' . rawurlencode($id), [], $params);
+        return $this->call(Contact::class, 'PUT', '/v1/contacts/' . rawurlencode($id), [], $params);
     }
 
-    /** @return array<string, mixed> */
-    public function delete(string $id): array
+    public function delete(string $id): Result
     {
-        return $this->client->request('DELETE', '/v1/contacts/' . rawurlencode($id));
+        return $this->call(Result::class, 'DELETE', '/v1/contacts/' . rawurlencode($id));
     }
 }

@@ -14,7 +14,7 @@ final class PageTest extends GhalaTestCase
 
         $ids = [];
         foreach ($this->client()->messages()->each(['status' => 'failed']) as $message) {
-            $ids[] = $message['id'];
+            $ids[] = $message->id;
         }
 
         $this->assertSame(['a', 'b', 'c'], $ids);
@@ -31,7 +31,10 @@ final class PageTest extends GhalaTestCase
         $this->assertCount(1, $page);
         $this->assertFalse($page->hasNextPage());
         $this->assertNull($page->nextPage());
-        $this->assertSame([['id' => 'a']], iterator_to_array($page));
+        $items = iterator_to_array($page);
+        $this->assertInstanceOf(\Ghala\Models\Contact::class, $items[0]);
+        $this->assertSame('a', $items[0]->id);
+        $this->assertSame('a', $items[0]['id']);
     }
 
     public function testCommerceStyleItemsAreReadToo(): void

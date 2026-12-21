@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Ghala\Resources;
 
+use Ghala\Models\OtpSent;
+use Ghala\Models\OtpVerified;
+
 /** One-time codes. Ghala makes the code, sends it and checks it; your system never stores it. */
 final class Otp extends Resource
 {
@@ -13,22 +16,20 @@ final class Otp extends Resource
      * ['identifier' => '255712345678', 'channels' => ['whatsapp', 'sms'], 'purpose' => 'login']
      *
      * @param array<string, mixed> $params
-     * @return array<string, mixed> {otp_id, expires_at, channels}
      */
-    public function send(array $params, ?string $idempotencyKey = null): array
+    public function send(array $params, ?string $idempotencyKey = null): OtpSent
     {
-        return $this->client->request('POST', '/v1/otp', [], $params, true, $idempotencyKey);
+        return $this->call(OtpSent::class, 'POST', '/v1/otp', [], $params, true, $idempotencyKey);
     }
 
     /**
      * Sends the open code again, by otp_id or by identifier and purpose. Too soon is 429 resend_too_soon.
      *
      * @param array<string, mixed> $params
-     * @return array<string, mixed>
      */
-    public function resend(array $params): array
+    public function resend(array $params): OtpSent
     {
-        return $this->client->request('POST', '/v1/otp/resend', [], $params);
+        return $this->call(OtpSent::class, 'POST', '/v1/otp/resend', [], $params);
     }
 
     /**
@@ -39,10 +40,9 @@ final class Otp extends Resource
      * ['identifier' => '255712345678', 'purpose' => 'login', 'code' => '482913']
      *
      * @param array<string, mixed> $params
-     * @return array<string, mixed>
      */
-    public function verify(array $params): array
+    public function verify(array $params): OtpVerified
     {
-        return $this->client->request('POST', '/v1/otp/verify', [], $params);
+        return $this->call(OtpVerified::class, 'POST', '/v1/otp/verify', [], $params);
     }
 }

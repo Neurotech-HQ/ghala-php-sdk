@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ghala\Resources;
 
 use Ghala\Ghala;
+use Ghala\Model;
 use Ghala\Page;
 
 abstract class Resource
@@ -14,14 +15,45 @@ abstract class Resource
     }
 
     /**
+     * One call, answered as a model of the given class.
+     *
+     * @template M of Model
+     * @param class-string<M>           $model
+     * @param array<string, mixed>      $query
+     * @param array<string, mixed>|null $body
+     * @return M
+     */
+    protected function call(
+        string $model,
+        string $method,
+        string $path,
+        array $query = [],
+        ?array $body = null,
+        bool $idempotent = false,
+        ?string $idempotencyKey = null,
+    ): Model {
+        [$data, $meta] = $this->client->requestWithMeta($method, $path, $query, $body, $idempotent, $idempotencyKey);
+
+        return new $model($data, $meta);
+    }
+
+    /**
      * A list call that knows how to fetch its next page.
      *
+     * @template M of Model
+     * @param class-string<M>      $model
      * @param array<string, mixed> $query
+     * @return Page<M>
      */
-    protected function page(string $path, array $query): Page
+    protected function page(string $model, string $path, array $query): Page
     {
-        $body = $this->client->request('GET', $path, $query);
+        [$body, $meta] = $this->client->requestWithMeta('GET', $path, $query);
 
-        return Page::fromBody($body, fn (string $cursor): Page => $this->page($path, ['cursor' => $cursor] + $query));
+        return Page::fromBody(
+            $body,
+            $model,
+            fn (string $cursor): Page => $this->page($model, $path, ['cursor' => $cursor] + $query),
+            $meta,
+        );
     }
 }

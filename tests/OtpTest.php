@@ -13,7 +13,7 @@ final class OtpTest extends GhalaTestCase
         $this->http->reply(201, ['otp_id' => 'o1', 'expires_at' => 'x', 'channels' => []]);
         $sent = $this->client()->otp()->send(['identifier' => '255712345678', 'channels' => ['sms'], 'purpose' => 'login']);
 
-        $this->assertSame('o1', $sent['otp_id']);
+        $this->assertSame('o1', $sent->otpId);
         $this->assertSame('https://api.ghala.io/v1/otp', $this->http->requests[0]['url']);
         $this->assertArrayHasKey('Idempotency-Key', $this->http->requests[0]['headers']);
     }
