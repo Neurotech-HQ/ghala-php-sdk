@@ -214,7 +214,26 @@ composer check        # code style, static analysis and tests
 vendor/bin/phpunit    # tests only
 ```
 
-To also send through the sandbox, set `GHALA_TEST_KEY` to a test key.
+The tests under `tests/` run offline against a fake transport. To also run `tests/SandboxTest.php` against the real API, set:
+
+- `GHALA_TEST_KEY`: a `ghala_test_` key. A live key is refused.
+- `GHALA_TEST_PHONE`: a number you own. With Ghala's real sandbox on, SMS and WhatsApp from a test key really go out, so never use a customer's number.
+- `GHALA_TEST_FROM`: the sender ID, `GhalaTest` by default.
+
+Nothing is charged to you. A sandbox cap, a paused sandbox, or a key without the needed scope skips the test instead of failing it.
+
+### Staying in step with the API
+
+`spec/ghala.snapshot.json` records the operations and answer shapes this SDK was built against, taken from `openapi.yaml` in the monorepo. `tests/SpecContractTest.php` checks, offline, that every covered operation calls the method and path the spec gives, and that every field of a typed answer is either typed or listed as raw only in `spec/operations.json`.
+
+To compare with the live spec (needs Python and `pip install pyyaml`):
+
+```bash
+python3 scripts/sync-spec.py path/to/openapi.yaml            # reports drift, exits 1 when there is some
+python3 scripts/sync-spec.py path/to/openapi.yaml --write    # refreshes the snapshot once the SDK follows
+```
+
+The `Spec drift` workflow runs this every Monday and on changes to the SDK.
 
 ## Help
 
