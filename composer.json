@@ -1,0 +1,51 @@
+{
+    "name": "ghala/ghala-php",
+    "description": "Official PHP and Laravel SDK for the Ghala API: SMS, WhatsApp, one-time codes, contacts and wallet.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["ghala", "sms", "whatsapp", "otp", "tanzania", "laravel", "sdk"],
+    "homepage": "https://github.com/Neurotech-HQ/ghala-php-sdk",
+    "support": {
+        "issues": "https://github.com/Neurotech-HQ/ghala-php-sdk/issues",
+        "source": "https://github.com/Neurotech-HQ/ghala-php-sdk",
+        "docs": "https://docs.ghala.io"
+    },
+    "autoload": {
+        "psr-4": {
+            "Ghala\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Ghala\\Tests\\": "tests/"
+        }
+    },
+    "require": {
+        "php": ">=8.1",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "illuminate/support": "^10.0 || ^11.0 || ^12.0",
+        "phpunit/phpunit": "^10.0 || ^11.0"
+    },
+    "suggest": {
+        "illuminate/support": "Needed for the Laravel service provider and facade."
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["Ghala\\Laravel\\GhalaServiceProvider"],
+            "aliases": {"Ghala": "Ghala\\Laravel\\Facades\\Ghala"}
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true,
+        "preferred-install": "dist",
+        "optimize-autoloader": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
