@@ -8,7 +8,7 @@ Thanks for helping. This library has one maintainer, so small, focused pull requ
 git clone https://github.com/Neurotech-HQ/ghala-php-sdk.git
 cd ghala-php-sdk
 composer install
-vendor/bin/phpunit
+composer check
 ```
 
 The tests run offline against a fake transport. To also send through the sandbox, set `GHALA_TEST_KEY` to a `ghala_test_` key. Never put a real key in code, a test, an issue or a log.
@@ -16,7 +16,7 @@ The tests run offline against a fake transport. To also send through the sandbox
 ## Before you open a pull request
 
 - Add or change a test for what you changed. A bug fix gets a test that fails without the fix.
-- Run `vendor/bin/phpunit` and `composer validate --strict`.
+- Run `composer check` (code style, static analysis, tests) and `composer validate --strict`. `composer fix` repairs style for you.
 - Update the README if how the library is used changes, and add a line to `CHANGELOG.md`.
 - A change that breaks existing code needs a note in `MIGRATION.md`.
 - Keep docs and messages short and plain.

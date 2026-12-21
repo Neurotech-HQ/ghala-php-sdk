@@ -32,7 +32,7 @@ $result = $ghala->messages()->send([
     'text'    => 'Your order 1042 is ready.',
 ], 'order-1042-ready');
 
-echo $result['job_id'];
+echo $result->jobId;
 ```
 
 Swap in a `ghala_live_...` key when you are ready to send for real. Test keys and live keys use the same code.
@@ -75,15 +75,39 @@ $ghala->messages()->send([
 ], 'order-update-batch-7');
 ```
 
-The answer holds `job_id`, `status`, the `messages` created, and any number that was `invalid`, `suppressed` or a `duplicate`. Money is in minor units, in fields that end `_minor`.
+The answer is a `SendResult`: `jobId`, `status`, the `messages` created, `chargedMinor`, and any number that was `invalid`, `suppressed` or a `duplicate`. Money is in minor units, in fields that end `Minor`.
 
 Read messages back:
 
 ```php
-$ghala->messages()->get($id);
+$message = $ghala->messages()->get($id);
+$message->status;              // queued, sent, delivered, read, failed ...
+$message->isDelivered();
+
 foreach ($ghala->messages()->each(['status' => 'failed']) as $message) {
-    // every match, across pages
+    // every match, across pages, one request per page
 }
+```
+
+### Answers
+
+Every call answers with a typed object: `SendResult`, `Message`, `Contact`, `OtpSent`, `OtpVerified`, `WalletBalance`, `LedgerEntry`. Your editor completes the properties, and a typo is an error instead of a quiet `null`.
+
+Each is also readable as the array the API sent, and keeps any field the API adds later:
+
+```php
+$result->jobId;          // typed property
+$result['job_id'];       // the same, as an array
+$result->toArray();      // everything the API sent
+```
+
+Each also carries `meta`: the HTTP `status`, the `requestId` (quote it to support), the `idempotencyKey` it was sent with, `replayed` (true when Ghala answered from an earlier call with the same key and sent nothing new), and the `rateLimit` (`limit`, `remaining`, `resetsAt`).
+
+```php
+if ($result->meta->replayed) {
+    // this key was already used: nothing new was sent
+}
+$result->meta->rateLimit?->remaining;
 ```
 
 ### Idempotency
@@ -102,7 +126,8 @@ $sent = $ghala->otp()->send([
 ]);
 
 // Later, when the person types the code:
-$ghala->otp()->verify(['otp_id' => $sent['otp_id'], 'code' => '482913']);
+$checked = $ghala->otp()->verify(['otp_id' => $sent->otpId, 'code' => '482913']);
+$checked->verified; // true
 ```
 
 A wrong, expired or used code throws a `GhalaException` with the code `invalid_code`. Five wrong codes end the request.
@@ -110,14 +135,15 @@ A wrong, expired or used code throws a `GhalaException` with the code `invalid_c
 ## Contacts and wallet
 
 ```php
-$ghala->contacts()->create(['phone' => '255712345678', 'name' => 'Customer name']); // creates or merges
+$contact = $ghala->contacts()->create(['phone' => '255712345678', 'name' => 'Customer name']); // creates or merges
+$contact->wasCreated(); // false when it merged into an existing contact
 $ghala->contacts()->get($id);
 $ghala->contacts()->update($id, ['name' => 'New name']);
 $ghala->contacts()->delete($id);
 $ghala->contacts()->import(['contacts' => [['phone' => '255712345678']]]);
 
 $balance = $ghala->wallet()->balance();
-echo $balance['wallet']['available_minor'];
+echo $balance->availableMinor;
 ```
 
 ## Errors
@@ -136,6 +162,7 @@ try {
     $e->field();       // the field at fault, when there is one
     $e->requestId();   // quote this to support
     $e->retryAfter();  // seconds, on a rate limit
+    $e->rateLimit();   // limit, remaining and reset time, when Ghala sent them
 }
 ```
 
@@ -183,7 +210,8 @@ The key is read from `GHALA_KEY` when you pass none. It is never logged, and it 
 
 ```bash
 composer install
-vendor/bin/phpunit
+composer check        # code style, static analysis and tests
+vendor/bin/phpunit    # tests only
 ```
 
 To also send through the sandbox, set `GHALA_TEST_KEY` to a test key.

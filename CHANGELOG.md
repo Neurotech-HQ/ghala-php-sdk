@@ -6,6 +6,7 @@ This project follows [semantic versioning](https://semver.org).
 
 First release.
 
+- Typed answers (`SendResult`, `Message`, `Contact`, ...) that also read as arrays, with `meta` for request id, replay flag and rate limit.
 - Messages: send on any channel, get, list and walk every page, list templates.
 - One-time codes: send, resend, verify.
 - Contacts: create or merge, import, get, list, update, delete.
