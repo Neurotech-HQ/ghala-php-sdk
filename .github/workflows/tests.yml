@@ -55,3 +55,4 @@ jobs:
       - run: vendor/bin/phpunit --group sandbox
         env:
           GHALA_TEST_KEY: ${{ secrets.GHALA_TEST_KEY }}
+          GHALA_TEST_PHONE: ${{ secrets.GHALA_TEST_PHONE }}

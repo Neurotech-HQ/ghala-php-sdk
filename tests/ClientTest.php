@@ -12,6 +12,7 @@ final class ClientTest extends GhalaTestCase
     {
         putenv('GHALA_KEY');
         putenv('GHALA_API_URL');
+        parent::tearDown();
     }
 
     public function testNoKeyIsRefused(): void
