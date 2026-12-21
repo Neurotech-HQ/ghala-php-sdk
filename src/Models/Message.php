@@ -30,6 +30,13 @@ final class Message extends Model
         public readonly ?string $createdAt,
         public readonly ?string $submittedAt,
         public readonly ?string $deliveredAt,
+        public readonly ?string $readAt,
+        public readonly ?string $failedAt,
+        public readonly ?string $campaignId,
+        public readonly ?string $requestId,
+        public readonly ?string $providerMessageId,
+        /** True when it went through the real sandbox, not the simulator. */
+        public readonly bool $sandbox,
         array $raw = [],
         ?Meta $meta = null,
     ) {
@@ -53,6 +60,12 @@ final class Message extends Model
             createdAt: self::str($raw, 'created_at'),
             submittedAt: self::str($raw, 'submitted_at'),
             deliveredAt: self::str($raw, 'delivered_at'),
+            readAt: self::str($raw, 'read_at'),
+            failedAt: self::str($raw, 'failed_at'),
+            campaignId: self::str($raw, 'campaign_id'),
+            requestId: self::str($raw, 'request_id'),
+            providerMessageId: self::str($raw, 'provider_message_id'),
+            sandbox: (bool) ($raw['sandbox'] ?? false),
             raw: $raw,
             meta: $meta,
         );

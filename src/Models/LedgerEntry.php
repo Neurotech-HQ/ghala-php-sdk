@@ -20,6 +20,8 @@ final class LedgerEntry extends Model
         public readonly int $balanceAfterMinor,
         public readonly ?string $memo,
         public readonly ?string $createdAt,
+        public readonly ?string $referenceType,
+        public readonly ?string $referenceId,
         array $raw = [],
         ?Meta $meta = null,
     ) {
@@ -35,6 +37,8 @@ final class LedgerEntry extends Model
             balanceAfterMinor: self::int($raw, 'balance_after_minor') ?? 0,
             memo: self::str($raw, 'memo'),
             createdAt: self::str($raw, 'created_at'),
+            referenceType: self::str($raw, 'reference_type'),
+            referenceId: self::str($raw, 'reference_id'),
             raw: $raw,
             meta: $meta,
         );

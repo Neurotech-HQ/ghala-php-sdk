@@ -23,6 +23,8 @@ final class Contact extends Model
         public readonly ?string $optInSource,
         public readonly ?string $createdAt,
         public readonly ?string $updatedAt,
+        /** Why messages to this number are held back, when they are. */
+        public readonly ?string $suppression,
         array $raw = [],
         ?Meta $meta = null,
     ) {
@@ -41,6 +43,7 @@ final class Contact extends Model
             optInSource: self::str($raw, 'opt_in_source'),
             createdAt: self::str($raw, 'created_at'),
             updatedAt: self::str($raw, 'updated_at'),
+            suppression: self::str($raw, 'suppression'),
             raw: $raw,
             meta: $meta,
         );
