@@ -13,17 +13,18 @@ namespace Ghala;
 abstract class Model implements \ArrayAccess, \JsonSerializable
 {
     /** @param array<string, mixed> $raw */
-    final public function __construct(
+    public function __construct(
         private readonly array $raw = [],
         public readonly ?Meta $meta = null,
     ) {
-        $this->hydrate($raw);
     }
 
-    /** @param array<string, mixed> $raw */
-    protected function hydrate(array $raw): void
-    {
-    }
+    /**
+     * Builds the model from the array the API sent.
+     *
+     * @param array<string, mixed> $raw
+     */
+    abstract public static function fromArray(array $raw, ?Meta $meta = null): static;
 
     /** @return array<string, mixed> The answer exactly as the API sent it. */
     public function toArray(): array

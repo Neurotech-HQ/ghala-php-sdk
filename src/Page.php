@@ -42,7 +42,7 @@ final class Page implements \IteratorAggregate, \Countable
 
         $rows = [];
         foreach (is_array($items) ? $items : [] as $row) {
-            $rows[] = new $model(is_array($row) ? $row : []);
+            $rows[] = $model::fromArray(is_array($row) ? $row : []);
         }
 
         return new self($rows, (bool) ($body['has_more'] ?? $cursor !== null), $cursor, $next, $meta);
@@ -77,6 +77,7 @@ final class Page implements \IteratorAggregate, \Countable
         }
     }
 
+    /** @return \ArrayIterator<int, T> */
     public function getIterator(): \ArrayIterator
     {
         return new \ArrayIterator($this->items);

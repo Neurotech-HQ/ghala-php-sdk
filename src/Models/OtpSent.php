@@ -4,19 +4,40 @@ declare(strict_types=1);
 
 namespace Ghala\Models;
 
+use Ghala\Meta;
 use Ghala\Model;
 
 final class OtpSent extends Model
 {
-    public readonly string $otpId;
-    public readonly string $expiresAt;
-    /** @var list<array<string, mixed>> One row per channel tried, with its status. */
-    public readonly array $channels;
+    /**
+     * @param list<array<string, mixed>> $channels One row per channel tried, with its status.
+     * @param array<string, mixed>       $raw
+     */
+    public function __construct(
+        public readonly string $otpId,
+        public readonly string $expiresAt,
+        public readonly array $channels,
+        array $raw = [],
+        ?Meta $meta = null,
+    ) {
+        parent::__construct($raw, $meta);
+    }
 
-    protected function hydrate(array $raw): void
+    public static function fromArray(array $raw, ?Meta $meta = null): static
     {
-        $this->otpId = (string) ($raw['otp_id'] ?? '');
-        $this->expiresAt = (string) ($raw['expires_at'] ?? '');
-        $this->channels = array_values(self::arr($raw, 'channels'));
+        $channels = [];
+        foreach (self::arr($raw, 'channels') as $row) {
+            if (is_array($row)) {
+                $channels[] = $row;
+            }
+        }
+
+        return new static(
+            otpId: (string) ($raw['otp_id'] ?? ''),
+            expiresAt: (string) ($raw['expires_at'] ?? ''),
+            channels: $channels,
+            raw: $raw,
+            meta: $meta,
+        );
     }
 }

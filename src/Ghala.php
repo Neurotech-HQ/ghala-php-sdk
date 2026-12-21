@@ -58,7 +58,11 @@ class Ghala
         };
     }
 
-    /** Builds a client from GHALA_KEY, and GHALA_API_URL when set. */
+    /**
+     * Builds a client from GHALA_KEY, and GHALA_API_URL when set.
+     *
+     * @param array{base_url?: string, timeout?: float|int, max_retries?: int, transport?: Transport, sleeper?: callable} $options
+     */
     public static function fromEnv(array $options = []): self
     {
         return new self(null, $options);

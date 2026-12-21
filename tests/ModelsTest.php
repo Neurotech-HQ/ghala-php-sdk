@@ -54,10 +54,10 @@ final class ModelsTest extends GhalaTestCase
 
     public function testMessageStatusHelpers(): void
     {
-        $this->assertTrue((new Message(['status' => 'delivered']))->isDelivered());
-        $this->assertTrue((new Message(['status' => 'read']))->isDelivered());
-        $this->assertTrue((new Message(['status' => 'expired']))->isFailed());
-        $this->assertFalse((new Message(['status' => 'queued']))->isFailed());
+        $this->assertTrue((Message::fromArray(['status' => 'delivered']))->isDelivered());
+        $this->assertTrue((Message::fromArray(['status' => 'read']))->isDelivered());
+        $this->assertTrue((Message::fromArray(['status' => 'expired']))->isFailed());
+        $this->assertFalse((Message::fromArray(['status' => 'queued']))->isFailed());
     }
 
     public function testContactWasCreatedOrMerged(): void
@@ -102,7 +102,7 @@ final class ModelsTest extends GhalaTestCase
 
     public function testMissingFieldsDoNotBreakTheModel(): void
     {
-        $send = new SendResult([]);
+        $send = SendResult::fromArray([]);
         $this->assertSame('', $send->jobId);
         $this->assertSame([], $send->messages);
         $this->assertSame(0, $send->chargedMinor);

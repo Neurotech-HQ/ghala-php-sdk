@@ -34,7 +34,7 @@ abstract class Resource
     ): Model {
         [$data, $meta] = $this->client->requestWithMeta($method, $path, $query, $body, $idempotent, $idempotencyKey);
 
-        return new $model($data, $meta);
+        return $model::fromArray($data, $meta);
     }
 
     /**

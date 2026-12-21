@@ -4,24 +4,38 @@ declare(strict_types=1);
 
 namespace Ghala\Models;
 
+use Ghala\Meta;
 use Ghala\Model;
 
 final class OtpVerified extends Model
 {
-    public readonly string $otpId;
-    public readonly bool $verified;
-    public readonly string $purpose;
-    public readonly string $identifier;
-    public readonly string $channel;
-    public readonly string $verifiedAt;
+    /**
+     * @param array<string, mixed> $raw
+     */
+    public function __construct(
+        public readonly string $otpId,
+        public readonly bool $verified,
+        public readonly string $purpose,
+        public readonly string $identifier,
+        public readonly string $channel,
+        public readonly string $verifiedAt,
+        array $raw = [],
+        ?Meta $meta = null,
+    ) {
+        parent::__construct($raw, $meta);
+    }
 
-    protected function hydrate(array $raw): void
+    public static function fromArray(array $raw, ?Meta $meta = null): static
     {
-        $this->otpId = (string) ($raw['otp_id'] ?? '');
-        $this->verified = (bool) ($raw['verified'] ?? false);
-        $this->purpose = (string) ($raw['purpose'] ?? '');
-        $this->identifier = (string) ($raw['identifier'] ?? '');
-        $this->channel = (string) ($raw['channel'] ?? '');
-        $this->verifiedAt = (string) ($raw['verified_at'] ?? '');
+        return new static(
+            otpId: (string) ($raw['otp_id'] ?? ''),
+            verified: (bool) ($raw['verified'] ?? false),
+            purpose: (string) ($raw['purpose'] ?? ''),
+            identifier: (string) ($raw['identifier'] ?? ''),
+            channel: (string) ($raw['channel'] ?? ''),
+            verifiedAt: (string) ($raw['verified_at'] ?? ''),
+            raw: $raw,
+            meta: $meta,
+        );
     }
 }
