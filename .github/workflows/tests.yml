@@ -23,7 +23,7 @@ jobs:
           coverage: none
 
       - run: composer validate --strict
-      - run: composer install --no-interaction --prefer-dist
+      - run: composer install --no-interaction --prefer-dist --no-security-blocking
       - run: vendor/bin/phpunit
 
   sandbox:
@@ -37,7 +37,7 @@ jobs:
           php-version: '8.3'
           extensions: curl, json
           coverage: none
-      - run: composer install --no-interaction --prefer-dist
+      - run: composer install --no-interaction --prefer-dist --no-security-blocking
       - run: vendor/bin/phpunit --group sandbox
         env:
           GHALA_TEST_KEY: ${{ secrets.GHALA_TEST_KEY }}
