@@ -113,6 +113,24 @@ class Ghala
         bool $idempotent = false,
         ?string $idempotencyKey = null,
     ): array {
+        return $this->requestWithMeta($method, $path, $query, $body, $idempotent, $idempotencyKey)[0];
+    }
+
+    /**
+     * Like request(), and also returns what came with the answer: status, request id, replay flag, rate limit.
+     *
+     * @param array<string, mixed>      $query
+     * @param array<string, mixed>|null $body
+     * @return array{0: array<string, mixed>, 1: Meta}
+     */
+    public function requestWithMeta(
+        string $method,
+        string $path,
+        array $query = [],
+        ?array $body = null,
+        bool $idempotent = false,
+        ?string $idempotencyKey = null,
+    ): array {
         $method = strtoupper($method);
         $key = $idempotent ? self::resolveKey($idempotencyKey) : null;
         $url = $this->baseUrl . '/' . ltrim($path, '/') . self::queryString($query);
@@ -137,7 +155,15 @@ class Ghala
         for ($attempt = 0;; $attempt++) {
             try {
                 $response = $this->transport->send($method, $url, $headers, $payload, $this->timeout);
-                return $this->decode($response, $key);
+                $decoded = $this->decode($response, $key);
+
+                return [$decoded, new Meta(
+                    $response->status,
+                    $response->header('x-request-id'),
+                    $key,
+                    strtolower((string) $response->header('idempotency-replayed')) === 'true',
+                    RateLimit::fromHeaders($response->headers),
+                )];
             } catch (GhalaException $e) {
                 // provider_unavailable may mean the message went out: the key replays that answer, so asking again
                 // gains nothing. Look the message up instead, as the docs say.
@@ -190,6 +216,7 @@ class Ghala
                 $response->header('x-request-id'),
                 $retryAfter !== null && ctype_digit($retryAfter) ? (int) $retryAfter : null,
                 $key,
+                RateLimit::fromHeaders($response->headers),
             );
         }
 

@@ -24,6 +24,7 @@ class GhalaException extends \RuntimeException
         private readonly ?string $idempotencyKey = null,
         private readonly array $raw = [],
         ?\Throwable $previous = null,
+        private readonly ?RateLimit $rateLimit = null,
     ) {
         parent::__construct($message, $status, $previous);
     }
@@ -39,6 +40,7 @@ class GhalaException extends \RuntimeException
         ?string $requestId = null,
         ?int $retryAfter = null,
         ?string $idempotencyKey = null,
+        ?RateLimit $rateLimit = null,
     ): self {
         $error = is_array($body['error'] ?? null) ? $body['error'] : [];
         $code = (string) ($error['code'] ?? $body['code'] ?? 'unknown');
@@ -54,7 +56,15 @@ class GhalaException extends \RuntimeException
             $retryAfter,
             $idempotencyKey,
             $body,
+            null,
+            $rateLimit,
         );
+    }
+
+    /** The request budget at the time of the failure, when Ghala sent it. */
+    public function rateLimit(): ?RateLimit
+    {
+        return $this->rateLimit;
     }
 
     /** The stable error code, such as insufficient_funds. */
