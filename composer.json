@@ -3,7 +3,15 @@
     "description": "Official PHP and Laravel SDK for the Ghala API: SMS, WhatsApp, one-time codes, contacts and wallet.",
     "type": "library",
     "license": "MIT",
-    "keywords": ["ghala", "sms", "whatsapp", "otp", "tanzania", "laravel", "sdk"],
+    "keywords": [
+        "ghala",
+        "sms",
+        "whatsapp",
+        "otp",
+        "tanzania",
+        "laravel",
+        "sdk"
+    ],
     "homepage": "https://github.com/Neurotech-HQ/ghala-php-sdk",
     "support": {
         "issues": "https://github.com/Neurotech-HQ/ghala-php-sdk/issues",
@@ -26,9 +34,11 @@
         "ext-json": "*"
     },
     "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.64",
         "illuminate/config": "^10.0 || ^11.0 || ^12.0",
         "illuminate/container": "^10.0 || ^11.0 || ^12.0",
         "illuminate/support": "^10.0 || ^11.0 || ^12.0",
+        "phpstan/phpstan": "^1.12 || ^2.0",
         "phpunit/phpunit": "^10.0 || ^11.0",
         "vlucas/phpdotenv": "^5.4"
     },
@@ -37,12 +47,24 @@
     },
     "extra": {
         "laravel": {
-            "providers": ["Ghala\\Laravel\\GhalaServiceProvider"],
-            "aliases": {"Ghala": "Ghala\\Laravel\\Facades\\Ghala"}
+            "providers": [
+                "Ghala\\Laravel\\GhalaServiceProvider"
+            ],
+            "aliases": {
+                "Ghala": "Ghala\\Laravel\\Facades\\Ghala"
+            }
         }
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "phpunit",
+        "lint": "php-cs-fixer fix --dry-run --diff --allow-risky=no",
+        "fix": "php-cs-fixer fix",
+        "analyse": "phpstan analyse --memory-limit=512M",
+        "check": [
+            "@lint",
+            "@analyse",
+            "@test"
+        ]
     },
     "config": {
         "sort-packages": true,
