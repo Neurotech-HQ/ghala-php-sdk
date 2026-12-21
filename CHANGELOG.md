@@ -1,0 +1,16 @@
+# Changelog
+
+This project follows [semantic versioning](https://semver.org).
+
+## 0.1.0
+
+First release.
+
+- Messages: send on any channel, get, list and walk every page, list templates.
+- One-time codes: send, resend, verify.
+- Contacts: create or merge, import, get, list, update, delete.
+- Wallet: balance and ledger.
+- Webhook signature check.
+- Laravel service provider, facade and config.
+- Idempotency key on every send, reused on retry.
+- Errors by `errorCode()` and `retryable()`, retries only when safe.
