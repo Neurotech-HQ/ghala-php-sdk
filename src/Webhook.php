@@ -25,7 +25,7 @@ final class Webhook
     public static function verify(
         string $rawBody,
         array $headers,
-        string $secret,
+        #[\SensitiveParameter] string $secret,
         int $tolerance = self::TOLERANCE,
         ?int $now = null,
     ): WebhookEvent {

@@ -50,7 +50,7 @@ final class SandboxTest extends TestCase
     }
 
     /**
-     * Runs a call. A sandbox cap, a paused sandbox or a key without the scope is not a bug in the SDK: skip.
+     * Runs a call. A sandbox cap or a paused sandbox is not a bug in the SDK: skip. Anything else, a missing scope included, fails.
      *
      * @template T
      * @param callable(): T $call
@@ -63,9 +63,6 @@ final class SandboxTest extends TestCase
         } catch (GhalaException $e) {
             if (in_array($e->errorCode(), ['sandbox_cap_reached', 'sandbox_recipient_cap_reached', 'sandbox_paused', 'otp_not_on'], true)) {
                 $this->markTestSkipped("The sandbox said {$e->errorCode()}: {$e->getMessage()}");
-            }
-            if ($e->status() === 403) {
-                $this->markTestSkipped("This test key lacks a scope for this call ({$e->errorCode()}).");
             }
             throw $e;
         }

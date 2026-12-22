@@ -20,7 +20,7 @@ final class Contacts extends Resource
      */
     public function create(array $params): Contact
     {
-        return $this->call(Contact::class, 'POST', '/v1/contacts', [], $params);
+        return $this->call(Contact::class, 'POST', '/v1/contacts', [], self::body($params));
     }
 
     /**
@@ -65,11 +65,26 @@ final class Contacts extends Resource
      */
     public function update(string $id, array $params): Contact
     {
-        return $this->call(Contact::class, 'PUT', '/v1/contacts/' . rawurlencode($id), [], $params);
+        return $this->call(Contact::class, 'PUT', '/v1/contacts/' . rawurlencode($id), [], self::body($params));
     }
 
     public function delete(string $id): Result
     {
         return $this->call(Result::class, 'DELETE', '/v1/contacts/' . rawurlencode($id));
+    }
+
+    /**
+     * An empty `attributes` array would be sent as the JSON list `[]`, which the API refuses. It is an object.
+     *
+     * @param array<string, mixed> $params
+     * @return array<string, mixed>
+     */
+    private static function body(array $params): array
+    {
+        if (isset($params['attributes']) && $params['attributes'] === []) {
+            $params['attributes'] = new \stdClass();
+        }
+
+        return $params;
     }
 }

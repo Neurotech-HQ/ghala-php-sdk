@@ -27,8 +27,8 @@ final class Messages extends Resource
      */
     public function send(array $params, ?string $idempotencyKey = null): SendResult
     {
-        if (isset($params['to']) && !is_array($params['to'])) {
-            $params['to'] = [(string) $params['to']];
+        if (isset($params['to'])) {
+            $params['to'] = self::recipients($params['to']);
         }
         if (!isset($params['type'])) {
             if (isset($params['template'])) {
@@ -39,6 +39,26 @@ final class Messages extends Resource
         }
 
         return $this->call(SendResult::class, 'POST', '/v1/messages', [], $params, true, $idempotencyKey);
+    }
+
+    /**
+     * One number, a list, a Laravel collection or any iterable, as a plain list of strings. A filtered array keeps
+     * its old keys, and sent as is it would become a JSON object, so the keys are dropped.
+     *
+     * @return list<string>
+     */
+    private static function recipients(mixed $to): array
+    {
+        if (is_object($to) && method_exists($to, 'toArray')) {
+            $to = $to->toArray();
+        } elseif ($to instanceof \Traversable) {
+            $to = iterator_to_array($to, false);
+        }
+        if (!is_array($to)) {
+            return [(string) $to];
+        }
+
+        return array_values(array_map(static fn ($number): string => (string) $number, $to));
     }
 
     /**

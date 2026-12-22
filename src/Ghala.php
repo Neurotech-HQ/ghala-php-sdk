@@ -40,7 +40,7 @@ class Ghala
      * @param string|null $apiKey  A ghala_test_ or ghala_live_ key. Null reads the GHALA_KEY environment variable.
      * @param array{base_url?: string, timeout?: float|int, max_retries?: int, transport?: Transport, sleeper?: callable} $options
      */
-    public function __construct(?string $apiKey = null, array $options = [])
+    public function __construct(#[\SensitiveParameter] ?string $apiKey = null, array $options = [])
     {
         $key = $apiKey ?? self::env('GHALA_KEY');
         if ($key === null || trim($key) === '') {
@@ -210,6 +210,20 @@ class Ghala
                 );
             }
             $decoded = is_array($parsed) ? $parsed : [];
+        }
+
+        if ($response->status >= 300 && $response->status < 400) {
+            // Never follow a redirect: it would send the key to another host. A base URL like http://... gets here.
+            throw new GhalaException(
+                'Ghala answered with a redirect (HTTP ' . $response->status . '). Check the base URL: it should be https://api.ghala.io.',
+                'unexpected_redirect',
+                $response->status,
+                false,
+                null,
+                $response->header('x-request-id'),
+                null,
+                $key,
+            );
         }
 
         if ($response->status >= 400) {
