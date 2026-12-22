@@ -6,6 +6,10 @@ This project follows [semantic versioning](https://semver.org).
 
 First release.
 
+- A base URL that is not https is refused, except for localhost.
+- A client holds the key outside the object, so `var_export`, an array cast and `serialize` cannot show it. A client cannot be serialized or cloned.
+- A key with a space, a newline or another character that could break a header is refused.
+- The SDK refuses an answer larger than 10 MB, and sets TLS verification and the allowed protocols itself.
 - Typed answers (`SendResult`, `Message`, `Contact`, ...) that also read as arrays, with `meta` for request id, replay flag and rate limit.
 - Messages: send on any channel, get, list and walk every page, list templates.
 - One-time codes: send, resend, verify.

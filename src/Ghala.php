@@ -23,7 +23,6 @@ class Ghala
     public const VERSION = '0.1.0';
     public const DEFAULT_BASE_URL = 'https://api.ghala.io';
 
-    private string $apiKey;
     private string $baseUrl;
     private float $timeout;
     private int $maxRetries;
@@ -46,7 +45,12 @@ class Ghala
         if ($key === null || trim($key) === '') {
             throw new \InvalidArgumentException('No Ghala key. Pass one, or set the GHALA_KEY environment variable.');
         }
-        $this->apiKey = trim($key);
+        $key = trim($key);
+        // Visible ASCII only: a space, a newline or a control character would let a key break out of its header.
+        if (preg_match('/^[\x21-\x7e]+$/', $key) !== 1) {
+            throw new \InvalidArgumentException('The Ghala key has a space, a newline or another character it cannot hold. Check it.');
+        }
+        Secret::set($this, $key);
 
         $base = $options['base_url'] ?? self::env('GHALA_API_URL') ?? self::DEFAULT_BASE_URL;
         $this->baseUrl = rtrim($base, '/');
@@ -92,7 +96,7 @@ class Ghala
     /** True for a ghala_test_ key, which sends through the sandbox and costs nothing. */
     public function isTestKey(): bool
     {
-        return str_starts_with($this->apiKey, 'ghala_test_');
+        return str_starts_with(Secret::get($this), 'ghala_test_');
     }
 
     public function baseUrl(): string
@@ -141,7 +145,7 @@ class Ghala
         $url = $this->baseUrl . '/' . ltrim($path, '/') . self::queryString($query);
 
         $headers = [
-            'Authorization' => 'Bearer ' . $this->apiKey,
+            'Authorization' => 'Bearer ' . Secret::get($this),
             'Accept' => 'application/json',
             'User-Agent' => 'ghala-php/' . self::VERSION,
         ];
@@ -185,7 +189,6 @@ class Ghala
         }
     }
 
-    /** Keeps the key out of var_dump and stack traces. */
     /**
      * The key goes in a header on every call, so it only travels over https. Loopback is allowed for local testing.
      */
@@ -205,9 +208,20 @@ class Ghala
         }
     }
 
+    /** Keeps the key out of var_dump. The key is not a property at all, so no other dump can reach it either. */
     public function __debugInfo(): array
     {
-        return ['baseUrl' => $this->baseUrl, 'key' => substr($this->apiKey, 0, 15) . '...'];
+        return ['baseUrl' => $this->baseUrl, 'key' => substr(Secret::get($this), 0, 15) . '...'];
+    }
+
+    public function __clone()
+    {
+        throw new \LogicException('A Ghala client cannot be cloned. Build a new one with new Ghala($key).');
+    }
+
+    public function __serialize(): array
+    {
+        throw new \LogicException('A Ghala client holds a key and cannot be serialized. Build a new one where you need it.');
     }
 
     /** @return array<string, mixed> */

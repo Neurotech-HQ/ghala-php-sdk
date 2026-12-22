@@ -4,6 +4,8 @@ The official PHP and Laravel library for [Ghala](https://ghala.io): send SMS and
 
 Plain PHP works on its own. In Laravel, the package registers itself.
 
+> **Keep your key on the server.** A Ghala key must never go to a browser, a mobile app or a public repository. Read it from `GHALA_KEY`. If it leaks, revoke it in the dashboard and make a new one. See [SECURITY.md](SECURITY.md).
+
 ## Install
 
 ```bash
