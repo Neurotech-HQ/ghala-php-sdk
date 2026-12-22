@@ -200,7 +200,7 @@ Do not decode and re-encode the JSON before you verify: the bytes change and the
 
 | Option | Default | |
 |---|---|---|
-| `base_url` | `https://api.ghala.io` | Or set `GHALA_API_URL`. |
+| `base_url` | `https://api.ghala.io` | Or set `GHALA_API_URL`. Must be https, so the key never travels in clear text. `http://localhost` is allowed for local tests. |
 | `timeout` | `30` | Seconds to wait for an answer. |
 | `max_retries` | `2` | `0` turns retries off. |
 

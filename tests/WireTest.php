@@ -81,4 +81,24 @@ final class WireTest extends GhalaTestCase
         }
         $this->assertCount(1, $this->http->requests);
     }
+
+    public function testABaseUrlThatWouldSendTheKeyInClearTextIsRefused(): void
+    {
+        $refused = 0;
+        foreach (['http://api.ghala.io', 'ftp://x.test', 'not a url'] as $url) {
+            try {
+                new \Ghala\Ghala('ghala_test_a_b', ['base_url' => $url]);
+            } catch (\InvalidArgumentException) {
+                ++$refused;
+            }
+        }
+        $this->assertSame(3, $refused);
+    }
+
+    public function testHttpsAndLoopbackHttpAreAllowed(): void
+    {
+        foreach (['https://api.ghala.io', 'http://localhost:8080', 'http://127.0.0.1:9', 'http://[::1]:9'] as $url) {
+            $this->assertSame(rtrim($url, '/'), (new \Ghala\Ghala('ghala_test_a_b', ['base_url' => $url]))->baseUrl());
+        }
+    }
 }

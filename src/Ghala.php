@@ -50,6 +50,7 @@ class Ghala
 
         $base = $options['base_url'] ?? self::env('GHALA_API_URL') ?? self::DEFAULT_BASE_URL;
         $this->baseUrl = rtrim($base, '/');
+        self::assertSecureUrl($this->baseUrl);
         $this->timeout = (float) ($options['timeout'] ?? 30);
         $this->maxRetries = max(0, (int) ($options['max_retries'] ?? 2));
         $this->transport = $options['transport'] ?? new CurlTransport();
@@ -185,6 +186,25 @@ class Ghala
     }
 
     /** Keeps the key out of var_dump and stack traces. */
+    /**
+     * The key goes in a header on every call, so it only travels over https. Loopback is allowed for local testing.
+     */
+    private static function assertSecureUrl(string $url): void
+    {
+        $parts = parse_url($url);
+        if ($parts === false || !isset($parts['scheme'], $parts['host'])) {
+            throw new \InvalidArgumentException('The Ghala base URL is not a valid URL: ' . $url);
+        }
+        $host = strtolower(trim($parts['host'], '[]'));
+        $loopback = in_array($host, ['localhost', '127.0.0.1', '::1'], true) || str_ends_with($host, '.localhost');
+        $scheme = strtolower($parts['scheme']);
+        if ($scheme !== 'https' && !($scheme === 'http' && $loopback)) {
+            throw new \InvalidArgumentException(
+                'The Ghala base URL must be https, so the key is never sent in clear text. http is only allowed for localhost.',
+            );
+        }
+    }
+
     public function __debugInfo(): array
     {
         return ['baseUrl' => $this->baseUrl, 'key' => substr($this->apiKey, 0, 15) . '...'];
