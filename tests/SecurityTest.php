@@ -93,7 +93,7 @@ final class SecurityTest extends GhalaTestCase
     public function testAKeyThatCouldBreakAHeaderIsRefused(): void
     {
         $refused = 0;
-        foreach (["ghala_test_a b", "ghala_test_a\nX-Evil: 1", "ghala_test_a\rb", "ghala_test_a\tb", "ghala_test_a\u{e9}"] as $key) {
+        foreach (['ghala_test_a b', "ghala_test_a\nX-Evil: 1", "ghala_test_a\rb", "ghala_test_a\tb", "ghala_test_a\u{e9}"] as $key) {
             try {
                 new Ghala($key, ['transport' => $this->http]);
             } catch (\InvalidArgumentException) {
