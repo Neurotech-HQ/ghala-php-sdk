@@ -14,7 +14,9 @@ Needs PHP 8.1 or newer with the `curl` and `json` extensions.
 
 ## Your first message
 
-Create an API key in the Ghala dashboard. Start with a **test key** (`ghala_test_...`): it sends through a sandbox, costs nothing and reaches no phone. Keep the key in your environment, never in code.
+Create an API key in the Ghala dashboard. Start with a **test key** (`ghala_test_...`): it costs nothing. Keep the key in your environment, never in code.
+
+> **A test key can still reach a real phone.** When Ghala's real sandbox is on, SMS and WhatsApp sent with a test key are delivered, within the sandbox caps. Send only to a number you own.
 
 ```bash
 export GHALA_KEY=ghala_test_...
@@ -34,6 +36,8 @@ $result = $ghala->messages()->send([
 
 echo $result->jobId;
 ```
+
+`from` must be a sender ID your workspace has approved. `MYSHOP` stands for yours: an unapproved sender is refused with `sender_id_not_approved`. `GhalaTest` works with a test key.
 
 Swap in a `ghala_live_...` key when you are ready to send for real. Test keys and live keys use the same code.
 
@@ -138,7 +142,7 @@ A wrong, expired or used code throws a `GhalaException` with the code `invalid_c
 $contact = $ghala->contacts()->create(['phone' => '255712345678', 'name' => 'Customer name']); // creates or merges
 $contact->wasCreated(); // false when it merged into an existing contact
 $ghala->contacts()->get($id);
-$ghala->contacts()->update($id, ['name' => 'New name']);
+$ghala->contacts()->update($id, ['phone' => '255712345678', 'name' => 'New name']); // replaces the contact, so phone is required
 $ghala->contacts()->delete($id);
 $ghala->contacts()->import(['contacts' => [['phone' => '255712345678']]]);
 
@@ -220,7 +224,7 @@ The tests under `tests/` run offline against a fake transport. To also run `test
 - `GHALA_TEST_PHONE`: a number you own. With Ghala's real sandbox on, SMS and WhatsApp from a test key really go out, so never use a customer's number.
 - `GHALA_TEST_FROM`: the sender ID, `GhalaTest` by default.
 
-Nothing is charged to you. A sandbox cap, a paused sandbox, or a key without the needed scope skips the test instead of failing it.
+Nothing is charged to you. A sandbox cap or a paused sandbox skips the test instead of failing it. Anything else, a missing scope included, fails.
 
 ### Staying in step with the API
 
