@@ -71,7 +71,7 @@ final class SandboxTest extends TestCase
     public function testASendAnswersAndAReplayOnTheSameKeySendsNothingNew(): void
     {
         $client = $this->client();
-        $key = 'sdk-sandbox-' . bin2hex(random_bytes(8));
+        $key = 'sdk_sandbox-' . bin2hex(random_bytes(8));
 
         $first = $this->guard(fn () => $client->messages()->send($this->sms(), $key));
         $again = $client->messages()->send($this->sms(), $key);
@@ -90,7 +90,7 @@ final class SandboxTest extends TestCase
     public function testTheSameKeyWithADifferentBodyIsRefused(): void
     {
         $client = $this->client();
-        $key = 'sdk-sandbox-' . bin2hex(random_bytes(8));
+        $key = 'sdk_sandbox-' . bin2hex(random_bytes(8));
         $this->guard(fn () => $client->messages()->send($this->sms('first'), $key));
 
         try {
@@ -137,7 +137,7 @@ final class SandboxTest extends TestCase
     public function testAWrongOtpCodeIsInvalidCode(): void
     {
         $client = $this->client();
-        $sent = $this->guard(fn () => $client->otp()->send(['identifier' => $this->phone(), 'channels' => ['sms'], 'purpose' => 'sdk-sandbox']));
+        $sent = $this->guard(fn () => $client->otp()->send(['identifier' => $this->phone(), 'channels' => ['sms'], 'purpose' => 'sdk_sandbox']));
         $this->assertNotSame('', $sent->otpId);
 
         try {
