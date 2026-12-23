@@ -68,12 +68,25 @@ final class SandboxTest extends TestCase
         }
     }
 
+    /** One real send is shared by the tests below, so the daily sandbox cap is spent once. */
+    private static ?string $sharedKey = null;
+    private static mixed $sharedSend = null;
+
+    private function sharedSend(Ghala $client): mixed
+    {
+        if (self::$sharedSend === null) {
+            self::$sharedKey = 'sdk_sandbox-' . bin2hex(random_bytes(8));
+            self::$sharedSend = $this->guard(fn () => $client->messages()->send($this->sms(), self::$sharedKey));
+        }
+
+        return self::$sharedSend;
+    }
+
     public function testASendAnswersAndAReplayOnTheSameKeySendsNothingNew(): void
     {
         $client = $this->client();
-        $key = 'sdk_sandbox-' . bin2hex(random_bytes(8));
-
-        $first = $this->guard(fn () => $client->messages()->send($this->sms(), $key));
+        $first = $this->sharedSend($client);
+        $key = (string) self::$sharedKey;
         $again = $client->messages()->send($this->sms(), $key);
 
         $this->assertNotSame('', $first->jobId);
@@ -90,8 +103,8 @@ final class SandboxTest extends TestCase
     public function testTheSameKeyWithADifferentBodyIsRefused(): void
     {
         $client = $this->client();
-        $key = 'sdk_sandbox-' . bin2hex(random_bytes(8));
-        $this->guard(fn () => $client->messages()->send($this->sms('first'), $key));
+        $this->sharedSend($client);
+        $key = (string) self::$sharedKey;
 
         try {
             $client->messages()->send($this->sms('second'), $key);
@@ -121,7 +134,7 @@ final class SandboxTest extends TestCase
     public function testASentMessageCanBeReadBackAndListed(): void
     {
         $client = $this->client();
-        $sent = $this->guard(fn () => $client->messages()->send($this->sms()));
+        $sent = $this->sharedSend($client);
 
         $message = $client->messages()->get($sent->messages[0]->id);
         $this->assertInstanceOf(Message::class, $message);
